@@ -12,12 +12,15 @@ import { autores, copiarArchivos, estadoFuentes, guardarGit, guardarNota, import
 import { aPdf } from '../core/pdf.ts'
 import { crearDatos } from '../core/plantilla.ts'
 import { estadoPerfil, ETAPAS, type Etapa } from '../core/perfil.ts'
+import { sistema } from '../core/sistema.ts'
 import { agregarPendiente, leerPendientes, marcarPendiente } from '../core/pendientes.ts'
 import { actualizar, agregar, historial, isoHoy, leer, tareas, type Fila } from '../core/tracker.ts'
 import { abrirTerminal, cerrarTerminales } from './terminal.ts'
 
 // Velopack: instalar, actualizar y desinstalar corren aquí antes que nada.
 VelopackApp.build().run()
+// Las terminales (claude) heredan este PATH: el de la persona, no el mínimo que da el sistema a una app de escritorio.
+process.env.PATH = sistema().path(process.env.PATH ?? '')
 
 let win: BrowserWindow | null = null
 let vigia: FSWatcher[] = []

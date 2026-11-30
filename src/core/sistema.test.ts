@@ -11,4 +11,6 @@ test('sistema: la factory entrega la implementación de cada sistema operativo',
   assert.ok(sistema('darwin').navegadores[0].startsWith('/Applications/'))
   assert.equal(sistema('freebsd'), sistema('linux')) // los demás Unix usan la de Linux
   assert.equal(sistema(), sistema(process.platform))
+  assert.equal(sistema('win32').path('C:/a;C:/b'), 'C:/a;C:/b')
+  if (process.platform !== 'win32') assert.ok(sistema().path('/usr/bin:/bin').split(':').length >= 2) // el de la shell o el de respaldo
 })
