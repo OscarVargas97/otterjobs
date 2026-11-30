@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, FolderPlus, Inbox, KanbanSquare, Mail, Megaphone, Minus, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Telescope, Trash2, UserRound, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, FolderPlus, Inbox, KanbanSquare, Mail, Megaphone, Minus, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Sun, Telescope, Trash2, UserRound, X } from 'lucide-react'
 import type { Correo } from '../../core/gmail.ts'
 import type { Pendiente } from '../../core/pendientes.ts'
 import type { Evento, Fila, Tarea } from '../../core/tracker.ts'
@@ -72,6 +72,16 @@ export function App() {
   const ir = (v: typeof vista) => (setVista(v), setAbierta(null))
   const [plegado, setPlegado] = useState(() => localStorage.getItem('menuPlegado') === '1')
   const plegar = (x: boolean) => (setPlegado(x), localStorage.setItem('menuPlegado', x ? '1' : ''))
+  const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('tema') as Tema) || 'sistema')
+  // Antes de pintar, para que no parpadee; en «sistema» sigue los cambios del sistema operativo.
+  useLayoutEffect(() => {
+    localStorage.setItem('tema', tema)
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const aplicar = () => document.documentElement.classList.toggle('dark', tema === 'oscuro' || (tema === 'sistema' && mq.matches))
+    aplicar()
+    mq.addEventListener('change', aplicar)
+    return () => mq.removeEventListener('change', aplicar)
+  }, [tema])
 
   useEffect(() => {
     // Mientras falte lo indispensable, la app abre en la Guía.
@@ -148,8 +158,11 @@ export function App() {
             ))}
           </div>
         ))}
+        <div className="mt-auto pt-3">
+          <Nav activo={false} onClick={() => setTema(TEMAS[tema].siguiente)} icono={TEMAS[tema].icono} texto={TEMAS[tema].texto} plegado={plegado} />
+        </div>
         {!plegado && (
-          <div className="mt-auto space-y-1 px-2 pt-3 text-2xs text-muted-foreground">
+          <div className="space-y-1 px-2 pt-1 text-2xs text-muted-foreground">
             <div className="truncate" title={s.datos}>{s.datos}</div>
             <div>v{s.version}</div>
           </div>
@@ -182,7 +195,7 @@ export function App() {
         </div>
       </main>
       {/* Claude flota abajo a la derecha, como un chat: se abre solo cuando un botón inicia una sesión */}
-      <div className={`fixed bottom-20 right-5 z-40 flex h-[min(80vh,760px)] w-[min(1000px,calc(100vw-15rem))] flex-col overflow-hidden rounded-xl border border-border bg-[#141414] shadow-2xl ${chat ? '' : 'hidden'}`}>
+      <div className={`dark fixed bottom-20 right-5 z-40 flex h-[min(80vh,760px)] w-[min(1000px,calc(100vw-15rem))] flex-col overflow-hidden rounded-xl border border-border bg-[#141414] text-foreground shadow-2xl ${chat ? '' : 'hidden'}`}>
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2 text-sm font-medium">
           <Bot className="size-4" /> Claude
           <button onClick={() => setChat(false)} title="Minimizar" className="ml-auto text-muted-foreground hover:text-foreground"><Minus className="size-4" /></button>
@@ -195,6 +208,13 @@ export function App() {
       </button>
     </div>
   )
+}
+
+type Tema = 'sistema' | 'claro' | 'oscuro'
+const TEMAS: Record<Tema, { icono: ReactNode; texto: string; siguiente: Tema }> = {
+  sistema: { icono: <Monitor />, texto: 'Tema del sistema', siguiente: 'claro' },
+  claro: { icono: <Sun />, texto: 'Tema claro', siguiente: 'oscuro' },
+  oscuro: { icono: <Moon />, texto: 'Tema oscuro', siguiente: 'sistema' }
 }
 
 type Hacer = (fn: () => Promise<Estado>) => void
@@ -729,7 +749,8 @@ function Formulario({ etapa, p, listo, hacer, ocupado }: { etapa: Etapa; p: NonN
       <div className="grid grid-cols-2 gap-x-4 gap-y-5">
         {f.campos.map((c) => <div key={c.k} className={c.tipo === 'area' || c.tipo === 'lista' ? 'col-span-2' : ''}><CampoPerfil c={c} v={v[c.k]} set={(x) => setV({ ...v, [c.k]: x })} /></div>)}
       </div>
-      <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-border bg-background/95 py-2 backdrop-blur">
+      {/* -bottom-20: <main> deja pb-20 para el botón de Claude y sticky se mide dentro de ese padding; así queda pegada al borde. */}
+      <div className="sticky -bottom-20 z-10 flex justify-end gap-2 border-t border-border bg-background/95 py-2 backdrop-blur">
         {etapa === 'revision' ? (
           <Boton disabled={ocupado} onClick={() => guardar(true)}>Registrar evaluación</Boton>
         ) : (
