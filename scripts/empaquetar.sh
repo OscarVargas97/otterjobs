@@ -54,13 +54,16 @@ rm -rf "$publicado"
 # node-pty (binario nativo) y metodo/ van fuera del asar: los cargan el sistema y Claude Code.
 # Directo y no con pnpm exec: pnpm 11 rompe los patrones de --ignore («invalid pattern»).
 node_modules/.bin/electron-packager . otterjobs --platform="$plataforma" --arch="$arch" --out="$publicado" --overwrite \
-  --app-version="$numerica" --build-version="$numerica" --asar.unpackDir='{metodo,node_modules/node-pty}' \
-  --ignore='^/(src|scripts|artefactos|datos|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
+  --app-version="$numerica" --build-version="$numerica" --asar.unpackDir='{metodo,node_modules/node-pty}' --icon=build/icon \
+  --ignore='^/(src|scripts|artefactos|datos|build|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
 
 app="$publicado/otterjobs-$plataforma-$arch"
-[ "$os" = osx ] && app="$app/otterjobs.app"
+# vpk no acepta una versión igual o menor a la que ya hay en $paquetes, y la local se repite hasta el próximo commit.
+rm -rf "$paquetes"
+icono=build/icon.png
+[ "$os" = osx ] && app="$app/otterjobs.app" icono=build/icon.icns
 vpk pack --packId otterjobs --packVersion "$version" --packTitle otterjobs --packDir "$app" \
-  --channel "$channel" --mainExe otterjobs --outputDir "$paquetes"
+  --channel "$channel" --mainExe otterjobs --icon "$icono" --outputDir "$paquetes"
 
 echo "Listo en $paquetes:"
 ls "$paquetes" | grep -E '\.(zip|pkg|AppImage)$' | sed 's/^/  /'

@@ -22,13 +22,13 @@ try {
     # Solo entra out/ y las dependencias de producción: el código fuente, la config y datos/ (los de la persona) quedan fuera.
     # node-pty (binario nativo) y metodo/ van fuera del asar: los cargan conpty y Claude Code.
     pnpm exec electron-packager . otterjobs --platform=win32 --arch=x64 --out=$publicado --overwrite `
-        --app-version=$numerica --build-version=$numerica --asar.unpackDir="{metodo,node_modules/node-pty}" `
-        --ignore='^/(src|scripts|artefactos|datos|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
+        --app-version=$numerica --build-version=$numerica --asar.unpackDir="{metodo,node_modules/node-pty}" --icon=build/icon.ico `
+        --ignore='^/(src|scripts|artefactos|datos|build|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
     if ($LASTEXITCODE) { throw 'electron-packager falló' }
 } finally { Pop-Location }
 
 vpk pack --packId otterjobs --packVersion $Version --packTitle otterjobs --packDir (Join-Path $publicado 'otterjobs-win32-x64') `
-    --channel $Channel --mainExe otterjobs.exe --outputDir $paquetes
+    --channel $Channel --mainExe otterjobs.exe --icon (Join-Path $raiz 'build/icon.ico') --outputDir $paquetes
 if ($LASTEXITCODE) { throw 'vpk pack falló' }
 
 Write-Host "Listo: $paquetes (instalador: otterjobs-$Channel-Setup.exe)"

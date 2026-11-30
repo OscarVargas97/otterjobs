@@ -7,6 +7,8 @@ import type { Pedido } from '../../core/claude.ts'
 import type { Campo as CampoForm, Valores } from '../../core/formulario.ts'
 import type { EstadoPerfil, Etapa } from '../../core/perfil.ts'
 import { Terminales } from './Terminales'
+// no-inline: como data: la bloquea la CSP (default-src 'self').
+import nutria from './assets/nutria.svg?no-inline'
 
 type Estado = {
   datos: string | null
@@ -91,6 +93,7 @@ export function App() {
     return (
       <div className="grid h-full place-items-center">
         <div className="max-w-sm space-y-3 text-center">
+          <img src={nutria} alt="" className="mx-auto size-20" />
           <h1 className="text-xl font-semibold">otterjobs</h1>
           <p className="text-sm text-muted-foreground">Elige la carpeta de datos (la que tiene otterjobs.db).</p>
           <Boton onClick={() => hacer(api.elegirDatos)}>
@@ -110,6 +113,7 @@ export function App() {
     <div className="flex h-full">
       <nav className={`flex shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-sidebar p-3 ${plegado ? 'w-14' : 'w-52'}`}>
         <div className="mb-2 flex items-center gap-2 px-2">
+          {!plegado && <img src={nutria} alt="" className="-ml-1 size-7" />}
           {!plegado && <span className="flex-1 text-lg font-semibold">otterjobs</span>}
           <button title={plegado ? 'Desplegar menú' : 'Plegar menú'} className="text-muted-foreground hover:text-foreground [&_svg]:size-4" onClick={() => plegar(!plegado)}>{plegado ? <PanelLeftOpen /> : <PanelLeftClose />}</button>
         </div>
