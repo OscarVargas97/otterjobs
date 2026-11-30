@@ -4,3 +4,4 @@ dist/
 artefactos/
 .env*
 datos/
+.DS_Store

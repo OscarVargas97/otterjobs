@@ -11,7 +11,7 @@ Lo determinista (tracker, historial, estado del perfil, lectura de Gmail) lo hac
 
 ## 1. Requisitos
 
-Probado en Windows 11. En Linux funciona la CLI; la app no está probada. macOS tampoco.
+Probado en Windows 11 y macOS (Apple Silicon). En Linux funciona la CLI; la app no está probada.
 
 | Qué | Para qué | Cómo instalarlo (Windows) |
 |---|---|---|
@@ -22,15 +22,20 @@ Probado en Windows 11. En Linux funciona la CLI; la app no está probada. macOS 
 | Microsoft Edge o Chrome | `otterjobs pdf`: el CV de HTML a PDF | Edge viene con Windows. Otra ruta: variable `OTTERJOBS_NAVEGADOR` |
 | Python 3 y `pypdf` (opcional) | La prueba de texto plano del CV en `/revisar` | `winget install Python.Python.3.13` y `pip install pypdf` |
 
+En macOS: `brew install node git`, luego `npm install -g pnpm @anthropic-ai/claude-code`; para el PDF, Google Chrome.
+
 Después de instalar, abre una terminal nueva para que tome los cambios.
 
-## 2. Instalar otterjobs
+## 2. Instalar e iniciar otterjobs
 
 ```sh
 git clone <url de este repo> otterjobs
 cd otterjobs
 pnpm install
+pnpm dev
 ```
+
+`pnpm dev` abre la app y la recarga al editar el código; `pnpm build && pnpm start` abre la versión compilada. La primera vez crea tu carpeta de datos (paso 3) antes de abrirla: sin una carpeta válida la app se queda en «Cargando…». Para armar un paquete instalable: `./scripts/empaquetar.ps1` (Windows) o `./scripts/empaquetar.sh` (macOS y Linux), ver `AGENTS.md`.
 
 ## 3. Crear tu carpeta de datos
 
