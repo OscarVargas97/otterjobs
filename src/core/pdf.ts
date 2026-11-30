@@ -3,20 +3,10 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-
-const CANDIDATOS = [
-  process.env.OTTERJOBS_NAVEGADOR,
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/microsoft-edge'
-]
+import { sistema } from './sistema.ts'
 
 export function navegador(): string {
-  const n = CANDIDATOS.find((c) => c && existsSync(c))
+  const n = [process.env.OTTERJOBS_NAVEGADOR, ...sistema().navegadores].find((c) => c && existsSync(c))
   if (!n) throw new Error('No encontré Edge ni Chrome. Instala uno o indica la ruta en OTTERJOBS_NAVEGADOR.')
   return n
 }

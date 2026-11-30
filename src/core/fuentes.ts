@@ -11,6 +11,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { DIR_CONFIG } from './config.ts'
 import { parseCsv } from './migrar.ts'
+import { sistema } from './sistema.ts'
 
 const run = promisify(execFile)
 export const TIPOS = ['cv', 'linkedin', 'git', 'notas', 'otros'] as const
@@ -76,7 +77,7 @@ export function importarLinkedin(datos: string, rutas: string[]): string[] {
   const tmp = mkdtempSync(join(tmpdir(), 'otterjobs-li-'))
   try {
     for (const r of rutas) {
-      if (/\.zip$/i.test(r)) descomprimir(r, tmp)
+      if (/\.zip$/i.test(r)) sistema().descomprimir(r, tmp)
       else if (/\.csv$/i.test(r)) copyFileSync(r, join(tmp, basename(r)))
     }
     const csvs = (readdirSync(tmp, { recursive: true }) as string[]).filter((f) => CSV_LINKEDIN.includes(basename(f, extname(f))) && /\.csv$/i.test(f))
@@ -87,13 +88,6 @@ export function importarLinkedin(datos: string, rutas: string[]): string[] {
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
-}
-
-// shortcut: usa el tar del sistema (bsdtar en Windows 10+ y macOS) o unzip en Linux; si falta, la persona elige los CSV sueltos.
-function descomprimir(zip: string, destino: string) {
-  if (process.platform === 'win32') execFileSync(join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', destino], { stdio: 'ignore' })
-  else if (process.platform === 'darwin') execFileSync('tar', ['-xf', zip, '-C', destino], { stdio: 'ignore' })
-  else execFileSync('unzip', ['-oq', zip, '-d', destino], { stdio: 'ignore' })
 }
 
 // --- git local ---
