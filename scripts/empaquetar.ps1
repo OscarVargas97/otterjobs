@@ -20,9 +20,9 @@ try {
     if ($LASTEXITCODE) { throw 'electron-vite build falló' }
     Remove-Item $publicado -Recurse -Force -ErrorAction SilentlyContinue
     # Solo entra out/ y las dependencias de producción: el código fuente, la config y datos/ (los de la persona) quedan fuera.
-    # node-pty (binario nativo) y metodo/ van fuera del asar: los cargan conpty y Claude Code.
+    # node-pty (binario nativo), metodo/ y plantilla/ van fuera del asar: los cargan conpty, Claude Code y «Crear carpeta de datos».
     pnpm exec electron-packager . otterjobs --platform=win32 --arch=x64 --out=$publicado --overwrite `
-        --app-version=$numerica --build-version=$numerica --asar.unpackDir="{metodo,node_modules/node-pty}" --icon=build/icon.ico `
+        --app-version=$numerica --build-version=$numerica --asar.unpackDir="{metodo,plantilla,node_modules/node-pty}" --icon=build/icon.ico `
         --ignore='^/(src|scripts|artefactos|datos|build|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
     if ($LASTEXITCODE) { throw 'electron-packager falló' }
 } finally { Pop-Location }

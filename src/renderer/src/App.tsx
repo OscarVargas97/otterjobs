@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, Inbox, KanbanSquare, Mail, Megaphone, Minus, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Telescope, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, FolderPlus, Inbox, KanbanSquare, Mail, Megaphone, Minus, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Telescope, Trash2, UserRound, X } from 'lucide-react'
 import type { Correo } from '../../core/gmail.ts'
 import type { Pendiente } from '../../core/pendientes.ts'
 import type { Evento, Fila, Tarea } from '../../core/tracker.ts'
@@ -48,7 +48,7 @@ type Estado = {
   version?: string
 }
 type Api = {
-  [k in 'cargar' | 'elegirDatos' | 'actualizar' | 'agregar' | 'marcarPendiente' | 'nuevoPendiente' | 'escanear' | 'configurarGmail' | 'quitarGmail' | 'revisado' | 'claude' | 'guardarEtapa' | 'pdfCv' | 'abrirArchivo' | 'guardarPost' | 'nuevoPost' | 'agregarIdea' | 'estadoIdea' | 'guardarVoz' | 'agregarFuentes' | 'importarLinkedin' | 'guardarNota' | 'quitarFuente' | 'identidadesGit' | 'carpetaGit' | 'leerGitLocal' | 'conectarGit' | 'quitarGit' | 'leerCuentasGit']: (...a: unknown[]) => Promise<Estado>
+  [k in 'cargar' | 'elegirDatos' | 'crearDatos' | 'actualizar' | 'agregar' | 'marcarPendiente' | 'nuevoPendiente' | 'escanear' | 'configurarGmail' | 'quitarGmail' | 'revisado' | 'claude' | 'guardarEtapa' | 'pdfCv' | 'abrirArchivo' | 'guardarPost' | 'nuevoPost' | 'agregarIdea' | 'estadoIdea' | 'guardarVoz' | 'agregarFuentes' | 'importarLinkedin' | 'guardarNota' | 'quitarFuente' | 'identidadesGit' | 'carpetaGit' | 'leerGitLocal' | 'conectarGit' | 'quitarGit' | 'leerCuentasGit']: (...a: unknown[]) => Promise<Estado>
 } & { historial: (orden: string) => Promise<Evento[]>; archivos: (carpeta: string) => Promise<string[]>; leerArchivo: (ruta: string) => Promise<string | null>; guardarArchivo: (ruta: string, texto: string, nuevo?: boolean) => Promise<void>; autoresGit: () => Promise<{ autor: string; commits: number }[]>; abrir: (url: string) => void; alCambiar: (cb: (e: Estado) => void) => () => void }
 const api = (window as unknown as { api: Api }).api
 
@@ -95,10 +95,15 @@ export function App() {
         <div className="max-w-sm space-y-3 text-center">
           <img src={nutria} alt="" className="mx-auto size-20" />
           <h1 className="text-xl font-semibold">otterjobs</h1>
-          <p className="text-sm text-muted-foreground">Elige la carpeta de datos (la que tiene otterjobs.db).</p>
-          <Boton onClick={() => hacer(api.elegirDatos)}>
-            <FolderOpen /> Elegir carpeta
-          </Boton>
+          <p className="text-sm text-muted-foreground">Crea tu carpeta de datos (tu perfil, CV y postulaciones; conviene una carpeta privada) o elige la que ya tienes, la que tiene otterjobs.db.</p>
+          <div className="flex justify-center gap-2">
+            <Boton onClick={() => hacer(api.crearDatos)}>
+              <FolderPlus /> Crear carpeta de datos
+            </Boton>
+            <Boton variante="outline" onClick={() => hacer(api.elegirDatos)}>
+              <FolderOpen /> Elegir carpeta
+            </Boton>
+          </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       </div>

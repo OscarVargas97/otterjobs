@@ -51,10 +51,10 @@ cd "$raiz"
 "${pnpm[@]}" build
 rm -rf "$publicado"
 # Solo entra out/ y las dependencias de producción: el código fuente, la config y datos/ (los de la persona) quedan fuera.
-# node-pty (binario nativo) y metodo/ van fuera del asar: los cargan el sistema y Claude Code.
+# node-pty (binario nativo), metodo/ y plantilla/ van fuera del asar: los cargan el sistema, Claude Code y «Crear carpeta de datos».
 # Directo y no con pnpm exec: pnpm 11 rompe los patrones de --ignore («invalid pattern»).
 node_modules/.bin/electron-packager . otterjobs --platform="$plataforma" --arch="$arch" --out="$publicado" --overwrite \
-  --app-version="$numerica" --build-version="$numerica" --asar.unpackDir='{metodo,node_modules/node-pty}' --icon=build/icon \
+  --app-version="$numerica" --build-version="$numerica" --asar.unpackDir='{metodo,plantilla,node_modules/node-pty}' --icon=build/icon \
   --ignore='^/(src|scripts|artefactos|datos|build|\.github|docs)($|/)' --ignore='^/(tsconfig|electron\.vite\.config)\.' --ignore='^/[^/]+\.md$'
 
 app="$publicado/otterjobs-$plataforma-$arch"
