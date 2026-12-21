@@ -10,13 +10,17 @@ import { alertasSugeridas, etapasManuales, FORMULARIO, guardarEtapa, leerPerfilJ
 import { agregarIdea, CAMPOS_VOZ, estadoIdea, guardarPost, guardarVoz, leerIdeas, leerPosts, leerVoz, nuevoPost } from '../core/linkedin.ts'
 import { autores, copiarArchivos, estadoFuentes, guardarGit, guardarNota, importarLinkedin, leerCuenta, leerGit, leerReposLocales, probarCuenta, TIPOS, type Cuenta } from '../core/fuentes.ts'
 import { aPdf } from '../core/pdf.ts'
+import { crearDatos } from '../core/plantilla.ts'
 import { estadoPerfil, ETAPAS, type Etapa } from '../core/perfil.ts'
+import { sistema } from '../core/sistema.ts'
 import { agregarPendiente, leerPendientes, marcarPendiente } from '../core/pendientes.ts'
 import { actualizar, agregar, historial, isoHoy, leer, tareas, type Fila } from '../core/tracker.ts'
 import { abrirTerminal, cerrarTerminales } from './terminal.ts'
 
 // Velopack: instalar, actualizar y desinstalar corren aquí antes que nada.
 VelopackApp.build().run()
+// Las terminales (claude) heredan este PATH: el de la persona, no el mínimo que da el sistema a una app de escritorio.
+process.env.PATH = sistema().path(process.env.PATH ?? '')
 
 let win: BrowserWindow | null = null
 let vigia: FSWatcher[] = []
@@ -121,6 +125,16 @@ manejar('cargar', () => {})
 manejar('elegirDatos', async () => {
   const r = await dialog.showOpenDialog(win!, { title: 'Carpeta de datos', properties: ['openDirectory'] })
   if (!r.canceled && r.filePaths[0]) guardarCarpetaDatos(r.filePaths[0]), vigilar()
+})
+// Como `otterjobs nuevo`: si la carpeta elegida no está vacía, crea otterjobs-datos/ dentro.
+manejar('crearDatos', async () => {
+  const r = await dialog.showOpenDialog(win!, { title: 'Dónde crear la carpeta de datos', buttonLabel: 'Crear aquí', properties: ['openDirectory', 'createDirectory'] })
+  const dir = r.filePaths[0]
+  if (r.canceled || !dir) return
+  const destino = readdirSync(dir).length ? join(dir, 'otterjobs-datos') : dir
+  crearDatos(destino, join(app.getAppPath(), 'plantilla').replace('app.asar', 'app.asar.unpacked'))
+  guardarCarpetaDatos(destino)
+  vigilar()
 })
 manejar('actualizar', (orden, cambios) => {
   if (typeof cambios !== 'object' || !cambios) throw new Error('dato inválido')

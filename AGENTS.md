@@ -30,7 +30,7 @@ otterjobs es la app de escritorio (Electron + React) para la búsqueda de trabaj
 | Pruebas / tipos | `pnpm test` / `pnpm typecheck` |
 | CLI (para Claude Code y la terminal) | `pnpm otterjobs ver\|stats\|tareas\|set\|add\|gmail\|perfil\|pdf\|nuevo\|datos` |
 | Versión actual | `./scripts/version.ps1` |
-| Instalador local | `./scripts/empaquetar.ps1` → `artefactos/paquetes` con `0.FASE.N-local.M` |
+| Instalador local | `./scripts/empaquetar.ps1` (Windows) o `./scripts/empaquetar.sh` (macOS `.app`, Linux `.AppImage`) → `artefactos/paquetes` con `0.FASE.N-local.M` |
 
 ## Configuración
 

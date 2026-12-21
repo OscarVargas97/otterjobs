@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7db4f8"/>
+      <stop offset="1" stop-color="#4a8ae6"/>
+    </linearGradient>
+    <clipPath id="marco"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#cielo)"/>
+    <!-- orejas: chicas y bajas, a los lados -->
+    <circle cx="248" cy="438" r="46" fill="#6e4127"/>
+    <circle cx="776" cy="438" r="46" fill="#6e4127"/>
+    <circle cx="252" cy="440" r="22" fill="#45281a"/>
+    <circle cx="772" cy="440" r="22" fill="#45281a"/>
+    <!-- cabeza ancha y plana -->
+    <path d="M512 318c-178 0-290 92-290 238 0 150 122 270 290 270s290-120 290-270c0-146-112-238-290-238z" fill="#8a5632"/>
+    <!-- hocico claro de dos lóbulos y barbilla -->
+    <path d="M512 560c-34-30-150-24-160 62-8 72 52 108 98 112 16 52 46 82 62 82s46-30 62-82c46-4 106-40 98-112-10-86-126-92-160-62z" fill="#efdcc0"/>
+    <!-- ojos -->
+    <circle cx="404" cy="488" r="30" fill="#1c130d"/>
+    <circle cx="620" cy="488" r="30" fill="#1c130d"/>
+    <circle cx="414" cy="477" r="10" fill="#fff"/>
+    <circle cx="630" cy="477" r="10" fill="#fff"/>
+    <!-- nariz ancha -->
+    <path d="M448 572c0-26 28-36 64-36s64 10 64 36c0 30-34 50-64 50s-64-20-64-50z" fill="#2a1a12"/>
+    <path d="M512 622v34" stroke="#2a1a12" stroke-width="12" stroke-linecap="round"/>
+    <!-- puntos y bigotes largos -->
+    <g fill="#b8946c">
+      <circle cx="418" cy="626" r="8"/><circle cx="446" cy="654" r="8"/><circle cx="410" cy="672" r="8"/>
+      <circle cx="606" cy="626" r="8"/><circle cx="578" cy="654" r="8"/><circle cx="614" cy="672" r="8"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85">
+      <path d="M392 626c-80-18-150-14-216 4M388 656c-84 0-152 16-206 46M396 684c-70 20-126 52-162 92"/>
+      <path d="M632 626c80-18 150-14 216 4M636 656c84 0 152 16 206 46M628 684c70 20 126 52 162 92"/>
+    </g>
+    <!-- agua -->
+    <path d="M100 792c70-30 140-30 206 0s138 30 206 0 138-30 206 0 138 30 206 0V924H100z" fill="#2563c9"/>
+    <path d="M100 848c70-26 140-26 206 0s138 26 206 0 138-26 206 0 138 26 206 0V924H100z" fill="#1d4fa8"/>
+  </g>
+</svg>

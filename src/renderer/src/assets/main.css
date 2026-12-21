@@ -31,7 +31,27 @@
   --color-warn: var(--warn);
 }
 
+/* Claro por defecto; .dark (en <html>, o en el panel de Claude, que siempre es oscuro) cambia a la paleta oscura. */
 :root {
+  color-scheme: light;
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.55 0.16 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.94 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --accent: oklch(0.95 0 0);
+  --destructive: oklch(0.55 0.22 25);
+  --border: oklch(0.89 0 0);
+  --sidebar: oklch(0.97 0 0);
+  --sidebar-accent: oklch(0.92 0 0);
+  --ok: oklch(0.55 0.15 150);
+  --warn: oklch(0.6 0.15 75);
+}
+
+.dark {
+  color-scheme: dark;
   --background: oklch(0.16 0 0);
   --foreground: oklch(0.93 0 0);
   --card: oklch(0.21 0 0);

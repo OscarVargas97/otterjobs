@@ -6,6 +6,7 @@ const llamar = (canal: string) => (...a: unknown[]) => ipcRenderer.invoke(canal,
 const api = {
   cargar: llamar('cargar'),
   elegirDatos: llamar('elegirDatos'),
+  crearDatos: llamar('crearDatos'),
   actualizar: llamar('actualizar'),
   agregar: llamar('agregar'),
   marcarPendiente: llamar('marcarPendiente'),

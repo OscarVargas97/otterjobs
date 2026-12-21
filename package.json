@@ -6,7 +6,7 @@
   "description": "App de escritorio para la búsqueda de trabajo: tablero, tareas, bandeja de Gmail y Claude Code sobre tu carpeta de datos",
   "main": "./out/main/index.js",
   "scripts": {
-    "postinstall": "install-electron --no",
+    "postinstall": "install-electron --no && node -e \"for(const a of ['arm64','x64'])try{require('fs').chmodSync('node_modules/node-pty/prebuilds/darwin-'+a+'/spawn-helper',0o755)}catch{}\"",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",

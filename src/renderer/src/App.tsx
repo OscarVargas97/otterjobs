@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, Inbox, KanbanSquare, Mail, Megaphone, Minus, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Telescope, Trash2, UserRound, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, Bot, CalendarClock, Check, ChevronRight, Compass, Database, ExternalLink, FileText, FolderOpen, FolderPlus, Inbox, KanbanSquare, Mail, Megaphone, Minus, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Pencil, Plus, RefreshCw, Sun, Telescope, Trash2, UserRound, X } from 'lucide-react'
 import type { Correo } from '../../core/gmail.ts'
 import type { Pendiente } from '../../core/pendientes.ts'
 import type { Evento, Fila, Tarea } from '../../core/tracker.ts'
@@ -7,6 +7,8 @@ import type { Pedido } from '../../core/claude.ts'
 import type { Campo as CampoForm, Valores } from '../../core/formulario.ts'
 import type { EstadoPerfil, Etapa } from '../../core/perfil.ts'
 import { Terminales } from './Terminales'
+// no-inline: como data: la bloquea la CSP (default-src 'self').
+import nutria from './assets/nutria.svg?no-inline'
 
 type Estado = {
   datos: string | null
@@ -46,7 +48,7 @@ type Estado = {
   version?: string
 }
 type Api = {
-  [k in 'cargar' | 'elegirDatos' | 'actualizar' | 'agregar' | 'marcarPendiente' | 'nuevoPendiente' | 'escanear' | 'configurarGmail' | 'quitarGmail' | 'revisado' | 'claude' | 'guardarEtapa' | 'pdfCv' | 'abrirArchivo' | 'guardarPost' | 'nuevoPost' | 'agregarIdea' | 'estadoIdea' | 'guardarVoz' | 'agregarFuentes' | 'importarLinkedin' | 'guardarNota' | 'quitarFuente' | 'identidadesGit' | 'carpetaGit' | 'leerGitLocal' | 'conectarGit' | 'quitarGit' | 'leerCuentasGit']: (...a: unknown[]) => Promise<Estado>
+  [k in 'cargar' | 'elegirDatos' | 'crearDatos' | 'actualizar' | 'agregar' | 'marcarPendiente' | 'nuevoPendiente' | 'escanear' | 'configurarGmail' | 'quitarGmail' | 'revisado' | 'claude' | 'guardarEtapa' | 'pdfCv' | 'abrirArchivo' | 'guardarPost' | 'nuevoPost' | 'agregarIdea' | 'estadoIdea' | 'guardarVoz' | 'agregarFuentes' | 'importarLinkedin' | 'guardarNota' | 'quitarFuente' | 'identidadesGit' | 'carpetaGit' | 'leerGitLocal' | 'conectarGit' | 'quitarGit' | 'leerCuentasGit']: (...a: unknown[]) => Promise<Estado>
 } & { historial: (orden: string) => Promise<Evento[]>; archivos: (carpeta: string) => Promise<string[]>; leerArchivo: (ruta: string) => Promise<string | null>; guardarArchivo: (ruta: string, texto: string, nuevo?: boolean) => Promise<void>; autoresGit: () => Promise<{ autor: string; commits: number }[]>; abrir: (url: string) => void; alCambiar: (cb: (e: Estado) => void) => () => void }
 const api = (window as unknown as { api: Api }).api
 
@@ -70,6 +72,16 @@ export function App() {
   const ir = (v: typeof vista) => (setVista(v), setAbierta(null))
   const [plegado, setPlegado] = useState(() => localStorage.getItem('menuPlegado') === '1')
   const plegar = (x: boolean) => (setPlegado(x), localStorage.setItem('menuPlegado', x ? '1' : ''))
+  const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('tema') as Tema) || 'sistema')
+  // Antes de pintar, para que no parpadee; en «sistema» sigue los cambios del sistema operativo.
+  useLayoutEffect(() => {
+    localStorage.setItem('tema', tema)
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const aplicar = () => document.documentElement.classList.toggle('dark', tema === 'oscuro' || (tema === 'sistema' && mq.matches))
+    aplicar()
+    mq.addEventListener('change', aplicar)
+    return () => mq.removeEventListener('change', aplicar)
+  }, [tema])
 
   useEffect(() => {
     // Mientras falte lo indispensable, la app abre en la Guía.
@@ -91,11 +103,17 @@ export function App() {
     return (
       <div className="grid h-full place-items-center">
         <div className="max-w-sm space-y-3 text-center">
+          <img src={nutria} alt="" className="mx-auto size-20" />
           <h1 className="text-xl font-semibold">otterjobs</h1>
-          <p className="text-sm text-muted-foreground">Elige la carpeta de datos (la que tiene otterjobs.db).</p>
-          <Boton onClick={() => hacer(api.elegirDatos)}>
-            <FolderOpen /> Elegir carpeta
-          </Boton>
+          <p className="text-sm text-muted-foreground">Crea tu carpeta de datos (tu perfil, CV y postulaciones; conviene una carpeta privada) o elige la que ya tienes, la que tiene otterjobs.db.</p>
+          <div className="flex justify-center gap-2">
+            <Boton onClick={() => hacer(api.crearDatos)}>
+              <FolderPlus /> Crear carpeta de datos
+            </Boton>
+            <Boton variante="outline" onClick={() => hacer(api.elegirDatos)}>
+              <FolderOpen /> Elegir carpeta
+            </Boton>
+          </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       </div>
@@ -110,6 +128,7 @@ export function App() {
     <div className="flex h-full">
       <nav className={`flex shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-sidebar p-3 ${plegado ? 'w-14' : 'w-52'}`}>
         <div className="mb-2 flex items-center gap-2 px-2">
+          {!plegado && <img src={nutria} alt="" className="-ml-1 size-7" />}
           {!plegado && <span className="flex-1 text-lg font-semibold">otterjobs</span>}
           <button title={plegado ? 'Desplegar menú' : 'Plegar menú'} className="text-muted-foreground hover:text-foreground [&_svg]:size-4" onClick={() => plegar(!plegado)}>{plegado ? <PanelLeftOpen /> : <PanelLeftClose />}</button>
         </div>
@@ -139,8 +158,11 @@ export function App() {
             ))}
           </div>
         ))}
+        <div className="mt-auto pt-3">
+          <Nav activo={false} onClick={() => setTema(TEMAS[tema].siguiente)} icono={TEMAS[tema].icono} texto={TEMAS[tema].texto} plegado={plegado} />
+        </div>
         {!plegado && (
-          <div className="mt-auto space-y-1 px-2 pt-3 text-2xs text-muted-foreground">
+          <div className="space-y-1 px-2 pt-1 text-2xs text-muted-foreground">
             <div className="truncate" title={s.datos}>{s.datos}</div>
             <div>v{s.version}</div>
           </div>
@@ -173,7 +195,7 @@ export function App() {
         </div>
       </main>
       {/* Claude flota abajo a la derecha, como un chat: se abre solo cuando un botón inicia una sesión */}
-      <div className={`fixed bottom-20 right-5 z-40 flex h-[min(80vh,760px)] w-[min(1000px,calc(100vw-15rem))] flex-col overflow-hidden rounded-xl border border-border bg-[#141414] shadow-2xl ${chat ? '' : 'hidden'}`}>
+      <div className={`dark fixed bottom-20 right-5 z-40 flex h-[min(80vh,760px)] w-[min(1000px,calc(100vw-15rem))] flex-col overflow-hidden rounded-xl border border-border bg-[#141414] text-foreground shadow-2xl ${chat ? '' : 'hidden'}`}>
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2 text-sm font-medium">
           <Bot className="size-4" /> Claude
           <button onClick={() => setChat(false)} title="Minimizar" className="ml-auto text-muted-foreground hover:text-foreground"><Minus className="size-4" /></button>
@@ -186,6 +208,13 @@ export function App() {
       </button>
     </div>
   )
+}
+
+type Tema = 'sistema' | 'claro' | 'oscuro'
+const TEMAS: Record<Tema, { icono: ReactNode; texto: string; siguiente: Tema }> = {
+  sistema: { icono: <Monitor />, texto: 'Tema del sistema', siguiente: 'claro' },
+  claro: { icono: <Sun />, texto: 'Tema claro', siguiente: 'oscuro' },
+  oscuro: { icono: <Moon />, texto: 'Tema oscuro', siguiente: 'sistema' }
 }
 
 type Hacer = (fn: () => Promise<Estado>) => void
@@ -720,7 +749,8 @@ function Formulario({ etapa, p, listo, hacer, ocupado }: { etapa: Etapa; p: NonN
       <div className="grid grid-cols-2 gap-x-4 gap-y-5">
         {f.campos.map((c) => <div key={c.k} className={c.tipo === 'area' || c.tipo === 'lista' ? 'col-span-2' : ''}><CampoPerfil c={c} v={v[c.k]} set={(x) => setV({ ...v, [c.k]: x })} /></div>)}
       </div>
-      <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-border bg-background/95 py-2 backdrop-blur">
+      {/* -bottom-20: <main> deja pb-20 para el botón de Claude y sticky se mide dentro de ese padding; así queda pegada al borde. */}
+      <div className="sticky -bottom-20 z-10 flex justify-end gap-2 border-t border-border bg-background/95 py-2 backdrop-blur">
         {etapa === 'revision' ? (
           <Boton disabled={ocupado} onClick={() => guardar(true)}>Registrar evaluación</Boton>
         ) : (
